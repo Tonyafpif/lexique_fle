@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mon Vocabulaire FLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bleu: #1a3a5c;
+    --bleu-clair: #2d6a9f;
+    --or: #c9973a;
+    --or-clair: #f0c96a;
+    --creme: #fdf6ec;
+    --blanc: #ffffff;
+    --gris: #8a8a9a;
+    --ombre: 0 4px 24px rgba(26,58,92,0.10);
+    --ombre-forte: 0 8px 40px rgba(26,58,92,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--creme);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bleu);
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(201,151,58,0.15);
+  }
+  .header-icon {
+    font-size: 28px;
+    background: var(--or);
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--blanc);
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+  header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--bleu);
+    padding: 0 16px 16px;
+    gap: 8px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.65);
+  }
+  .tab.active {
+    background: var(--or);
+    color: var(--bleu);
+    font-weight: 700;
+    box-shadow: 0 2px 12px rgba(201,151,58,0.4);
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 20px 16px 100px; }
+  .page.active { display: block; }
+
+  /* ── SEARCH SECTION ── */
+  .search-wrap {
+    background: var(--blanc);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--ombre);
+    margin-bottom: 20px;
+  }
+  .search-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--bleu);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid #e8e0d4;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.05rem;
+    color: var(--bleu);
+    background: var(--creme);
+    outline: none;
+    transition: border-color .2s;
+  }
+  input[type="text"]:focus { border-color: var(--bleu-clair); }
+  input[type="text"]::placeholder { color: #c0b8ac; }
+  .btn-chercher {
+    padding: 14px 20px;
+    background: var(--bleu);
+    color: var(--blanc);
+    border: none;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    min-width: 52px;
+  }
+  .btn-chercher:active { transform: scale(0.95); background: var(--bleu-clair); }
+
+  /* suggestions rapides */
+  .suggestions-titre {
+    font-size: 0.75rem;
+    color: var(--gris);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin: 14px 0 8px;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 14px;
+    background: var(--creme);
+    border: 1.5px solid #e0d8cc;
+    border-radius: 100px;
+    font-size: 0.88rem;
+    color: var(--bleu);
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .pill:active, .pill:hover { background: var(--or-clair); border-color: var(--or); }
+
+  /* ── RÉSULTATS ── */
+  .resultats { animation: fadeUp .35s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .mot-cherche {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .mot-cherche h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--bleu);
+  }
+  .badge-niveau {
+    padding: 4px 10px;
+    background: var(--or-clair);
+    color: var(--bleu);
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .section-titre {
+    font-size: 0.73rem;
+    color: var(--gris);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin: 20px 0 10px;
+  }
+
+  .carte-synonyme {
+    background: var(--blanc);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--ombre);
+    border-left: 4px solid var(--bleu-clair);
+    cursor: pointer;
+    transition: all .2s;
+    active-scale: 0.98;
+  }
+  .carte-synonyme:active { transform: scale(0.98); box-shadow: none; }
+  .carte-synonyme.copie { border-left-color: var(--or); }
+
+  .syn-mot {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--bleu);
+    margin-bottom: 6px;
+  }
+  .syn-contexte {
+    font-size: 0.85rem;
+    color: #555;
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .syn-contexte strong { font-style: normal; color: var(--bleu-clair); }
+  .syn-copy-hint {
+    font-size: 0.72rem;
+    color: var(--gris);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bleu);
+    color: var(--blanc);
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── LOADER ── */
+  .loader {
+    display: none;
+    text-align: center;
+    padding: 40px 0;
+  }
+  .loader.show { display: block; }
+  .loader-dots { display: inline-flex; gap: 8px; }
+  .loader-dots span {
+    width: 10px; height: 10px;
+    background: var(--bleu-clair);
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+  }
+  .loader-dots span:nth-child(2) { animation-delay: .15s; }
+  .loader-dots span:nth-child(3) { animation-delay: .30s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30% { transform: translateY(-10px); }
+  }
+  .loader p { color: var(--gris); font-size: 0.85rem; margin-top: 12px; }
+
+  /* erreur */
+  .erreur {
+    background: #fff5f5;
+    border: 1.5px solid #f5c6c6;
+    border-radius: 14px;
+    padding: 16px;
+    color: #c0392b;
+    font-size: 0.9rem;
+    text-align: center;
+    display: none;
+  }
+  .erreur.show { display: block; }
+
+  /* ── EXPRESSION DU JOUR ── */
+  .edj-card {
+    background: var(--bleu);
+    border-radius: 22px;
+    padding: 24px 20px;
+    color: var(--blanc);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--ombre-forte);
+  }
+  .edj-card::before {
+    content: '❝';
+    position: absolute;
+    top: -10px; right: 16px;
+    font-size: 80px;
+    color: rgba(201,151,58,0.2);
+    font-family: serif;
+    line-height: 1;
+  }
+  .edj-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--or-clair);
+    margin-bottom: 10px;
+  }
+  .edj-expression {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    color: var(--blanc);
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+  .edj-definition {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .edj-exemple {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.9);
+    font-style: italic;
+    line-height: 1.5;
+    border-left: 3px solid var(--or);
+  }
+  .edj-exemple strong { color: var(--or-clair); font-style: normal; }
+
+  .edj-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .edj-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: var(--blanc);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .edj-btn:active { background: rgba(255,255,255,0.28); }
+  .edj-counter { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+  /* ── ARCHIVE EXPRESSIONS ── */
+  .archive-titre {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--bleu);
+    margin-bottom: 14px;
+  }
+  .archive-item {
+    background: var(--blanc);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--ombre);
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .archive-item:active { transform: scale(0.98); }
+  .archive-item-expr {
+    font-family: 'Playfair Display', serif;
+    color: var(--bleu);
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .archive-item-def {
+    font-size: 0.82rem;
+    color: var(--gris);
+    line-height: 1.4;
+  }
+
+  /* ── FAVORIS ── */
+  .favoris-vide {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--gris);
+  }
+  .favoris-vide .icon { font-size: 48px; margin-bottom: 12px; }
+  .favoris-vide p { font-size: 0.9rem; }
+
+  .fav-card {
+    background: var(--blanc);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--ombre);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .fav-mot-orig {
+    font-size: 0.75rem;
+    color: var(--gris);
+    margin-bottom: 2px;
+  }
+  .fav-synonyme {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--bleu);
+  }
+  .fav-contexte {
+    font-size: 0.82rem;
+    color: #666;
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .fav-del {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #ccc;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .fav-del:active { color: #e74c3c; }
+
+  .btn-fav {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    float: right;
+    transition: transform .2s;
+  }
+  .btn-fav:active { transform: scale(1.3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">📖</div>
+  <div>
+    <h1>Mon Vocabulaire FLE</h1>
+    <p>Enrichis tes écrits en français ✨</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="changerPage('synonymes', this)">🔍 Synonymes</button>
+  <button class="tab" onclick="changerPage('expression', this)">💬 Expression</button>
+  <button class="tab" onclick="changerPage('favoris', this)">⭐ Favoris</button>
+</div>
+
+<!-- PAGE SYNONYMES -->
+<div class="page active" id="page-synonymes">
+  <div class="search-wrap">
+    <span class="search-label">Quel mot veux-tu enrichir ?</span>
+    <div class="input-row">
+      <input type="text" id="mot-input" placeholder="Ex : bien, beau, aimer…" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="btn-chercher" onclick="rechercherMot()" aria-label="Chercher">🔎</button>
+    </div>
+    <div class="suggestions-titre">Mots fréquents A1-A2</div>
+    <div class="pill-row" id="pills-rapides"></div>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="loader-dots"><span></span><span></span><span></span></div>
+    <p>Recherche en cours…</p>
+  </div>
+
+  <div class="erreur" id="erreur">
+    😕 Aucun synonyme trouvé pour ce mot. Essaie un autre mot !
+  </div>
+
+  <div id="zone-resultats"></div>
+</div>
+
+<!-- PAGE EXPRESSION DU JOUR -->
+<div class="page" id="page-expression">
+  <div class="edj-card" id="edj-card">
+    <div class="edj-label">✨ Expression du jour</div>
+    <div class="edj-expression" id="edj-titre">—</div>
+    <div class="edj-definition" id="edj-def"></div>
+    <div class="edj-exemple" id="edj-ex"></div>
+    <div class="edj-nav">
+      <button class="edj-btn" onclick="edj(-1)">← Précédente</button>
+      <span class="edj-counter" id="edj-counter"></span>
+      <button class="edj-btn" onclick="edj(+1)">Suivante →</button>
+    </div>
+  </div>
+
+  <p class="archive-titre">📚 Toutes les expressions</p>
+  <div id="archive-liste"></div>
+</div>
+
+<!-- PAGE FAVORIS -->
+<div class="page" id="page-favoris">
+  <div id="favoris-contenu"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DONNÉES ──────────────────────────────────────────────────────────────────
+
+const MOTS_FREQUENTS = ["bien","beau","grand","petit","aimer","dire","faire","bon","triste","content"];
+
+// Base synonymes A1-A2 avec contexte de phrase
+const SYNONYMES_LOCAL = {
+  "bien": [
+    { mot: "remarquable", contexte: "Ce travail est <strong>remarquable</strong> !" },
+    { mot: "excellent", contexte: "Son résultat est <strong>excellent</strong>." },
+    { mot: "magnifique", contexte: "Ce dessin est <strong>magnifique</strong>." },
+    { mot: "formidable", contexte: "Tu es <strong>formidable</strong> !" },
+    { mot: "agréable", contexte: "Cette journée est très <strong>agréable</strong>." },
+  ],
+  "beau": [
+    { mot: "magnifique", contexte: "Le paysage est <strong>magnifique</strong>." },
+    { mot: "splendide", contexte: "Cette robe est <strong>splendide</strong>." },
+    { mot: "superbe", contexte: "Quel temps <strong>superbe</strong> aujourd'hui !" },
+    { mot: "ravissant", contexte: "Ce jardin est <strong>ravissant</strong>." },
+    { mot: "élégant", contexte: "Il porte un costume très <strong>élégant</strong>." },
+  ],
+  "grand": [
+    { mot: "immense", contexte: "La salle est <strong>immense</strong>." },
+    { mot: "imposant", contexte: "Ce bâtiment est vraiment <strong>imposant</strong>." },
+    { mot: "vaste", contexte: "La plaine est <strong>vaste</strong>." },
+    { mot: "considérable", contexte: "Il fait des progrès <strong>considérables</strong>." },
+    { mot: "monumental", contexte: "C'est un travail <strong>monumental</strong>." },
+  ],
+  "petit": [
+    { mot: "minuscule", contexte: "L'appartement est <strong>minuscule</strong>." },
+    { mot: "minime", contexte: "La différence est <strong>minime</strong>." },
+    { mot: "modeste", contexte: "C'est une <strong>modeste</strong> maison." },
+    { mot: "délicat", contexte: "Quelle fleur <strong>délicate</strong> !" },
+    { mot: "infime", contexte: "Le risque est <strong>infime</strong>." },
+  ],
+  "aimer": [
+    { mot: "adorer", contexte: "J'<strong>adore</strong> le chocolat !" },
+    { mot: "apprécier", contexte: "J'<strong>apprécie</strong> beaucoup ta gentillesse." },
+    { mot: "chérir", contexte: "Il <strong>chérit</strong> ses amis." },
+    { mot: "être passionné par", contexte: "Elle est <strong>passionnée par</strong> la musique." },
+    { mot: "raffoler de", contexte: "Il <strong>raffole des</strong> pizzas." },
+  ],
+  "dire": [
+    { mot: "affirmer", contexte: "Elle <strong>affirme</strong> que c'est vrai." },
+    { mot: "déclarer", contexte: "Le médecin <strong>déclare</strong> qu'il est guéri." },
+    { mot: "exprimer", contexte: "Il <strong>exprime</strong> ses émotions facilement." },
+    { mot: "expliquer", contexte: "Peux-tu <strong>expliquer</strong> ta réponse ?" },
+    { mot: "préciser", contexte: "Il a <strong>précisé</strong> l'heure du rendez-vous." },
+  ],
+  "faire": [
+    { mot: "réaliser", contexte: "Elle a <strong>réalisé</strong> un beau projet." },
+    { mot: "accomplir", contexte: "Il a <strong>accompli</strong> sa mission." },
+    { mot: "effectuer", contexte: "J'ai <strong>effectué</strong> les exercices." },
+    { mot: "créer", contexte: "Ils ont <strong>créé</strong> une nouvelle application." },
+    { mot: "préparer", contexte: "Elle <strong>prépare</strong> un gâteau." },
+  ],
+  "bon": [
+    { mot: "délicieux", contexte: "Ce repas est <strong>délicieux</strong> !" },
+    { mot: "savoureux", contexte: "Cette soupe est très <strong>savoureuse</strong>." },
+    { mot: "excellent", contexte: "C'est un <strong>excellent</strong> résultat." },
+    { mot: "irréprochable", contexte: "Son travail est <strong>irréprochable</strong>." },
+    { mot: "remarquable", contexte: "C'est une idée <strong>remarquable</strong>." },
+  ],
+  "triste": [
+    { mot: "mélancolique", contexte: "Elle a l'air <strong>mélancolique</strong> ce soir." },
+    { mot: "attristé", contexte: "Il est très <strong>attristé</strong> par la nouvelle." },
+    { mot: "abattu", contexte: "Elle semble <strong>abattue</strong> aujourd'hui." },
+    { mot: "chagriné", contexte: "Je suis <strong>chagriné</strong> de ton départ." },
+    { mot: "bouleversé", contexte: "Il est <strong>bouleversé</strong> par ce film." },
+  ],
+  "content": [
+    { mot: "ravi", contexte: "Je suis <strong>ravi</strong> de te revoir !" },
+    { mot: "enchanté", contexte: "Elle est <strong>enchantée</strong> de son cadeau." },
+    { mot: "épanoui", contexte: "L'enfant semble très <strong>épanoui</strong>." },
+    { mot: "comblé", contexte: "Ils sont <strong>comblés</strong> de bonheur." },
+    { mot: "aux anges", contexte: "Elle est <strong>aux anges</strong> depuis hier." },
+  ],
+};
+
+// ── EXPRESSIONS DU JOUR (inspirées Hachette FLE / CECRL A1-A2) ──────────────
+
+const EXPRESSIONS = [
+  {
+    expr: "C'est du gâteau !",
+    def: "Quelque chose de très facile à faire.",
+    ex: "Cet exercice est <strong>du gâteau</strong> pour moi — je le connais déjà !",
+  },
+  {
+    expr: "Avoir le cafard",
+    def: "Se sentir triste, déprimé sans raison précise.",
+    ex: "Quand il pleut, j'<strong>ai le cafard</strong> et je préfère rester à la maison.",
+  },
+  {
+    expr: "Coup de foudre",
+    def: "Tomber amoureux(se) très rapidement, au premier regard.",
+    ex: "Quand je l'ai vu pour la première fois, ce fut un vrai <strong>coup de foudre</strong>.",
+  },
+  {
+    expr: "Avoir la pêche",
+    def: "Se sentir plein(e) d'énergie et de bonne humeur.",
+    ex: "Ce matin, je me suis réveillé tôt et <strong>j'ai la pêche</strong> pour toute la journée !",
+  },
+  {
+    expr: "Mettre les pieds dans le plat",
+    def: "Dire quelque chose d'embarrassant sans faire attention.",
+    ex: "J'ai <strong>mis les pieds dans le plat</strong> en parlant de son ex devant elle.",
+  },
+  {
+    expr: "Tomber dans les pommes",
+    def: "S'évanouir, perdre connaissance.",
+    ex: "Il faisait si chaud dans le bus qu'elle a failli <strong>tomber dans les pommes</strong>.",
+  },
+  {
+    expr: "Avoir le cœur sur la main",
+    def: "Être très généreux, toujours prêt à aider.",
+    ex: "Mon voisin a vraiment <strong>le cœur sur la main</strong> — il aide tout le monde.",
+  },
+  {
+    expr: "Casser les pieds",
+    def: "Agacer, ennuyer quelqu'un.",
+    ex: "Arrête de me <strong>casser les pieds</strong> avec ces questions !",
+  },
+  {
+    expr: "Prendre son courage à deux mains",
+    def: "Se décider à faire quelque chose de difficile ou qui fait peur.",
+    ex: "J'ai <strong>pris mon courage à deux mains</strong> et j'ai parlé au professeur.",
+  },
+  {
+    expr: "Faire la grasse matinée",
+    def: "Rester au lit longtemps le matin.",
+    ex: "Le dimanche, j'adore <strong>faire la grasse matinée</strong> jusqu'à midi.",
+  },
+  {
+    expr: "Avoir du pain sur la planche",
+    def: "Avoir beaucoup de travail à faire.",
+    ex: "Les examens approchent — j'<strong>ai du pain sur la planche</strong> cette semaine !",
+  },
+  {
+    expr: "Poser un lapin à quelqu'un",
+    def: "Ne pas venir à un rendez-vous sans prévenir.",
+    ex: "Elle m'a encore <strong>posé un lapin</strong> — j'ai attendu une heure !",
+  },
+];
+
+// ── ÉTAT ─────────────────────────────────────────────────────────────────────
+
+let favoris = JSON.parse(localStorage.getItem('fle_favoris') || '[]');
+let edjIndex = new Date().getDate() % EXPRESSIONS.length;
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+
+function init() {
+  // Pills
+  const pr = document.getElementById('pills-rapides');
+  MOTS_FREQUENTS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'pill';
+    b.textContent = m;
+    b.onclick = () => { document.getElementById('mot-input').value = m; rechercherMot(); };
+    pr.appendChild(b);
+  });
+
+  // Expression du jour
+  afficherEdj();
+
+  // Archive
+  const al = document.getElementById('archive-liste');
+  EXPRESSIONS.forEach((e, i) => {
+    const d = document.createElement('div');
+    d.className = 'archive-item';
+    d.innerHTML = `<div class="archive-item-expr">${e.expr}</div><div class="archive-item-def">${e.def}</div>`;
+    d.onclick = () => { edjIndex = i; afficherEdj(); changerPage('expression', document.querySelectorAll('.tab')[1]); };
+    al.appendChild(d);
+  });
+
+  afficherFavoris();
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+
+function changerPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'favoris') afficherFavoris();
+}
+
+// ── RECHERCHE SYNONYMES ───────────────────────────────────────────────────────
+
+async function rechercherMot() {
+  const input = document.getElementById('mot-input');
+  const mot = input.value.trim().toLowerCase();
+  if (!mot) return;
+
+  const zone = document.getElementById('zone-resultats');
+  const loader = document.getElementById('loader');
+  const erreur = document.getElementById('erreur');
+
+  zone.innerHTML = '';
+  erreur.classList.remove('show');
+  loader.classList.add('show');
+
+  // Petite pause UX
+  await new Promise(r => setTimeout(r, 500));
+
+  // 1. Chercher dans la base locale
+  let synonymes = SYNONYMES_LOCAL[mot] || null;
+
+  // 2. Si non trouvé, appel à l'API Claude
+  if (!synonymes) {
+    synonymes = await chercherAvecClaude(mot);
+  }
+
+  loader.classList.remove('show');
+
+  if (!synonymes || synonymes.length === 0) {
+    erreur.classList.add('show');
+    return;
+  }
+
+  afficherResultats(mot, synonymes);
+}
+
+async function chercherAvecClaude(mot) {
+  try {
+    const prompt = `Tu es un assistant pédagogique pour l'enseignement du français langue étrangère (FLE), niveau A1-A2.
+Pour le mot "${mot}", donne exactement 5 synonymes plus élégants ou nuancés, adaptés à des débutants.
+Pour chaque synonyme, fournis une courte phrase d'exemple simple (niveau A1-A2) où le synonyme apparaît entre balises <strong></strong>.
+
+Réponds UNIQUEMENT en JSON valide, sans markdown, sans texte avant ou après, sous cette forme exacte :
+[
+  {"mot": "synonyme1", "contexte": "Phrase avec <strong>synonyme1</strong> en contexte."},
+  {"mot": "synonyme2", "contexte": "Phrase avec <strong>synonyme2</strong> en contexte."}
+]`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    if (!data.content || !data.content[0]) return null;
+
+    const texte = data.content[0].text.trim();
+    const synonymes = JSON.parse(texte);
+    return Array.isArray(synonymes) ? synonymes : null;
+  } catch(e) {
+    console.error('Erreur Claude API:', e);
+    return null;
+  }
+}
+
+function afficherResultats(mot, synonymes) {
+  const zone = document.getElementById('zone-resultats');
+  zone.innerHTML = '';
+
+  const header = document.createElement('div');
+  header.className = 'mot-cherche resultats';
+  header.innerHTML = `<h2>${mot}</h2><span class="badge-niveau">A1-A2</span>`;
+  zone.appendChild(header);
+
+  const titre = document.createElement('p');
+  titre.className = 'section-titre';
+  titre.textContent = `${synonymes.length} synonymes plus élégants`;
+  zone.appendChild(titre);
+
+  synonymes.forEach((s, i) => {
+    const carte = document.createElement('div');
+    carte.className = 'carte-synonyme resultats';
+    carte.style.animationDelay = (i * 0.07) + 's';
+    carte.innerHTML = `
+      <button class="btn-fav" onclick="toggleFavori('${mot}', '${s.mot}', '${s.contexte}', this)" title="Ajouter aux favoris">☆</button>
+      <div class="syn-mot">${s.mot}</div>
+      <div class="syn-contexte">${s.contexte}</div>
+      <div class="syn-copy-hint">Appuie pour copier ✂️</div>
+    `;
+    carte.addEventListener('click', (e) => {
+      if (e.target.classList.contains('btn-fav')) return;
+      copierMot(s.mot, carte);
+    });
+    zone.appendChild(carte);
+  });
+
+  // Vérifier favoris existants
+  mettreAJourEtoiles();
+}
+
+// ── COPIER ───────────────────────────────────────────────────────────────────
+
+function copierMot(mot, carte) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(mot);
+  }
+  carte.classList.add('copie');
+  setTimeout(() => carte.classList.remove('copie'), 800);
+  afficherToast(`"${mot}" copié ! ✅`);
+}
+
+// ── FAVORIS ───────────────────────────────────────────────────────────────────
+
+function toggleFavori(motOrigine, synonyme, contexte, btn) {
+  const idx = favoris.findIndex(f => f.synonyme === synonyme && f.origine === motOrigine);
+  if (idx >= 0) {
+    favoris.splice(idx, 1);
+    btn.textContent = '☆';
+    afficherToast('Retiré des favoris');
+  } else {
+    favoris.push({ origine: motOrigine, synonyme, contexte });
+    btn.textContent = '⭐';
+    afficherToast(`"${synonyme}" ajouté aux favoris !`);
+  }
+  localStorage.setItem('fle_favoris', JSON.stringify(favoris));
+}
+
+function mettreAJourEtoiles() {
+  document.querySelectorAll('.btn-fav').forEach(btn => {
+    const carte = btn.closest('.carte-synonyme');
+    const mot = carte.querySelector('.syn-mot').textContent;
+    const isFav = favoris.some(f => f.synonyme === mot);
+    btn.textContent = isFav ? '⭐' : '☆';
+  });
+}
+
+function afficherFavoris() {
+  const c = document.getElementById('favoris-contenu');
+  c.innerHTML = '';
+  if (favoris.length === 0) {
+    c.innerHTML = `<div class="favoris-vide"><div class="icon">⭐</div><p>Aucun favori pour l'instant.<br>Appuie sur ☆ pour sauvegarder un mot !</p></div>`;
+    return;
+  }
+  const t = document.createElement('p');
+  t.className = 'archive-titre';
+  t.textContent = `⭐ Mes ${favoris.length} mot${favoris.length > 1 ? 's' : ''} sauvegardé${favoris.length > 1 ? 's' : ''}`;
+  c.appendChild(t);
+
+  favoris.forEach((f, i) => {
+    const card = document.createElement('div');
+    card.className = 'fav-card';
+    card.innerHTML = `
+      <div style="flex:1">
+        <div class="fav-mot-orig">à la place de « ${f.origine} »</div>
+        <div class="fav-synonyme">${f.synonyme}</div>
+        <div class="fav-contexte">${f.contexte.replace(/<strong>/g,'').replace(/<\/strong>/g,'')}</div>
+      </div>
+      <button class="fav-del" onclick="supprimerFavori(${i})" title="Supprimer">🗑️</button>
+    `;
+    c.appendChild(card);
+  });
+}
+
+function supprimerFavori(i) {
+  favoris.splice(i, 1);
+  localStorage.setItem('fle_favoris', JSON.stringify(favoris));
+  afficherFavoris();
+  afficherToast('Favori supprimé');
+}
+
+// ── EXPRESSION DU JOUR ────────────────────────────────────────────────────────
+
+function afficherEdj() {
+  const e = EXPRESSIONS[edjIndex];
+  document.getElementById('edj-titre').textContent = e.expr;
+  document.getElementById('edj-def').textContent = e.def;
+  document.getElementById('edj-ex').innerHTML = e.ex;
+  document.getElementById('edj-counter').textContent = `${edjIndex + 1} / ${EXPRESSIONS.length}`;
+}
+
+function edj(dir) {
+  edjIndex = (edjIndex + dir + EXPRESSIONS.length) % EXPRESSIONS.length;
+  afficherEdj();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+
+function afficherToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── ENTER KEY ────────────────────────────────────────────────────────────────
+
+document.getElementById('mot-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') rechercherMot();
+});
+
+// ── GO ───────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
